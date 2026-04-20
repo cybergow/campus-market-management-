@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account | Campus Services Management System</title>
+  <meta name="description" content="Register a new student account for the Campus Services Management System."/>
+  <script src="store.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --primary:#4F46E5;--primary-hover:#4338CA;--primary-faint:#EEF2FF;
+      --bg:#F5F3FF;--surface:#FFF;--text:#1E1B4B;--muted:#6B7280;--border:#E0E7FF;
+      --input-border:#C7D2FE;--input-focus:#4F46E5;
+      --shadow-sm:0 2px 8px rgba(79,70,229,.07);
+      --shadow-md:0 8px 32px rgba(79,70,229,.12);
+      --shadow-lg:0 16px 48px rgba(79,70,229,.18);
+      --shadow-xl:0 24px 64px rgba(79,70,229,.22);
+      --green:#16a34a;--red:#dc2626;
+    }
+    html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text)}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      min-height:100vh;padding:32px 24px;
+      position:relative;overflow-x:hidden;
+    }
+    /* decorative blobs */
+    body::before,body::after{content:'';position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+    body::before{width:520px;height:520px;top:-160px;left:-160px;background:#E0E7FF;opacity:.45;box-shadow:0 0 120px 80px #E0E7FF}
+    body::after{width:420px;height:420px;bottom:-120px;right:-120px;background:#EDE9FE;opacity:.40;box-shadow:0 0 100px 60px #EDE9FE}
+
+    /* layout */
+    .shell{position:relative;z-index:1;width:100%;max-width:460px;display:flex;flex-direction:column;gap:20px}
+
+    /* brand */
+    .brand{text-align:center}
+    .brand-logo{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;background:var(--primary);border-radius:14px;box-shadow:0 8px 24px rgba(79,70,229,.35);margin-bottom:14px;font-size:24px;transform:translateY(-6px)}
+    .brand-name{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:4px}
+    .brand-sub{font-size:12px;color:var(--muted)}
+
+    /* step indicators */
+    .steps{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:-4px}
+    .step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .3s,transform .3s}
+    .step-dot.active{background:var(--primary);transform:scale(1.3)}
+    .step-dot.done{background:var(--green)}
+
+    /* card */
+    .card{background:var(--surface);border-radius:20px;padding:36px;box-shadow:var(--shadow-xl);transform:translateY(-6px)}
+    .card-head{margin-bottom:24px}
+    .card-title{font-size:21px;font-weight:700;color:var(--text);margin-bottom:4px}
+    .card-sub{font-size:13px;color:var(--muted);line-height:1.5}
+
+    /* form */
+    .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    label{font-size:12.5px;font-weight:600;color:var(--text);letter-spacing:.02em}
+    .input-wrap{position:relative}
+    .input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;opacity:.55}
+    input[type=text],input[type=email],input[type=password]{
+      width:100%;padding:11px 14px 11px 40px;
+      border:1.5px solid var(--input-border);border-radius:10px;
+      font-family:'Inter',sans-serif;font-size:14px;color:var(--text);
+      background:var(--surface);outline:none;
+      transition:border-color .2s,box-shadow .2s;
+      box-shadow:var(--shadow-sm);
+    }
+    input:focus{border-color:var(--input-focus);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+    input::placeholder{color:#9CA3AF}
+    input.error-input{border-color:#FCA5A5}
+    .eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;opacity:.45;transition:opacity .2s;padding:2px}
+    .eye-btn:hover{opacity:1}
+
+    /* password strength */
+    .strength-bar-wrap{display:flex;gap:4px;margin-top:7px}
+    .strength-seg{height:3px;flex:1;border-radius:9999px;background:var(--border);transition:background .3s}
+    .strength-label{font-size:11px;margin-top:4px;font-weight:600;transition:color .3s}
+
+    /* role selector */
+    .role-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+    .role-opt{
+      border:1.5px solid var(--border);border-radius:12px;padding:14px 12px;
+      cursor:pointer;text-align:center;transition:all .2s;
+      background:var(--surface);
+    }
+    .role-opt:hover{border-color:var(--primary);background:var(--primary-faint)}
+    .role-opt.selected{border-color:var(--primary);background:var(--primary-faint);box-shadow:0 0 0 3px rgba(79,70,229,.10)}
+    .role-opt .ro-icon{font-size:24px;margin-bottom:6px}
+    .role-opt .ro-name{font-size:13px;font-weight:700;color:var(--text)}
+    .role-opt .ro-desc{font-size:11px;color:var(--muted);margin-top:2px}
+
+    /* error / success msg */
+    .alert{display:none;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:500;margin-bottom:14px}
+    .alert.show{display:block}
+    .alert--error{background:#FFF1F1;border:1.5px solid #FCA5A5;color:var(--red)}
+    .alert--success{background:#F0FDF4;border:1.5px solid #BBF7D0;color:var(--green)}
+
+    /* field-level hint */
+    .field-hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+    .field-hint.err{color:var(--red)}
+
+    /* submit */
+    .btn-submit{
+      width:100%;padding:13px;background:var(--primary);color:#fff;border:none;
+      border-radius:11px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;
+      cursor:pointer;box-shadow:0 8px 24px rgba(79,70,229,.32);
+      transition:background .2s,box-shadow .2s,transform .15s;
+      display:flex;align-items:center;justify-content:center;gap:9px;
+    }
+    .btn-submit:hover{background:var(--primary-hover);box-shadow:0 12px 32px rgba(79,70,229,.40);transform:translateY(-1px)}
+    .btn-submit:active{transform:none}
+    .btn-submit:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* step nav */
+    .step-nav{display:flex;gap:10px;margin-top:6px}
+    .btn-back{flex:0 0 auto;padding:12px 20px;background:var(--primary-faint);color:var(--primary);border:1.5px solid #C7D2FE;border-radius:11px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .18s}
+    .btn-back:hover{background:#E0E7FF}
+    .btn-next{flex:1;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:11px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(79,70,229,.28);transition:background .2s,transform .15s}
+    .btn-next:hover{background:var(--primary-hover);transform:translateY(-1px)}
+
+    /* footer */
+    .footer-note{text-align:center;font-size:12.5px;color:var(--muted);margin-top:-6px}
+    .footer-note a{color:var(--primary);font-weight:600;text-decoration:none}
+    .footer-note a:hover{text-decoration:underline}
+    .sys-note{text-align:center;font-size:11px;color:#9CA3AF;margin-top:-6px}
+
+    /* toast */
+    .toast{display:none;position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;padding:12px 24px;border-radius:9999px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(22,163,74,.35);z-index:999;opacity:0;white-space:nowrap}
+    .toast.show{display:block;animation:toastIn .35s forwards}
+    @keyframes toastIn{to{transform:translateX(-50%) translateY(0);opacity:1}}
+
+    /* step panels */
+    .step-panel{display:none}
+    .step-panel.active{display:block;animation:fadeUp .25s ease}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+    @media(max-width:480px){.card{padding:26px 20px}.form-row{grid-template-columns:1fr}.role-selector{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+
+<main class="shell">
+  <!-- Brand -->
+  <div class="brand">
+    <div class="brand-logo">🎓</div>
+    <div class="brand-name">Campus Services</div>
+    <div class="brand-sub">Management System</div>
+  </div>
+
+  <!-- Step dots -->
+  <div class="steps">
+    <div class="step-dot active" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <div class="alert alert--error" id="alert-box" role="alert">⚠️ <span id="alert-text"></span></div>
+
+    <!-- ══ STEP 1: Role selection ══ -->
+    <div class="step-panel active" id="step-1">
+      <div class="card-head">
+        <div class="card-title">Create your account</div>
+        <div class="card-sub">Step 1 of 3 — Choose your account type</div>
+      </div>
+      <div class="role-selector">
+        <div class="role-opt selected" id="role-student" onclick="selectRole('student')">
+          <div class="ro-icon">🎓</div>
+          <div class="ro-name">Student</div>
+          <div class="ro-desc">Access tasks &amp; rewards</div>
+        </div>
+        <div class="role-opt" id="role-admin" onclick="selectRole('admin')">
+          <div class="ro-icon">🛡️</div>
+          <div class="ro-name">Admin</div>
+          <div class="ro-desc">Manage tasks &amp; users</div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-next" onclick="goStep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 2: Personal info ══ -->
+    <div class="step-panel" id="step-2">
+      <div class="card-head">
+        <div class="card-title">Personal details</div>
+        <div class="card-sub">Step 2 of 3 — Tell us about yourself</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="r-fname">First name *</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="r-fname" placeholder="James" autocomplete="given-name"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="r-lname">Last name *</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="r-lname" placeholder="Student" autocomplete="family-name"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="r-email">Email address *</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="r-email" placeholder="you@university.edu" autocomplete="email"/>
+        </div>
+        <span class="field-hint" id="email-hint"></span>
+      </div>
+      <div class="form-group" id="dept-group">
+        <label for="r-dept">Department</label>
+        <div class="input-wrap">
+          <span class="input-icon">🏫</span>
+          <input type="text" id="r-dept" placeholder="e.g. Computer Science"/>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="goStep(1)">← Back</button>
+        <button class="btn-next" onclick="validateStep2()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 3: Password ══ -->
+    <div class="step-panel" id="step-3">
+      <div class="card-head">
+        <div class="card-title">Set your password</div>
+        <div class="card-sub">Step 3 of 3 — Choose a strong password</div>
+      </div>
+      <div class="form-group">
+        <label for="r-pass">Password *</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="r-pass" placeholder="At least 8 characters" oninput="checkStrength()" autocomplete="new-password"/>
+          <button type="button" class="eye-btn" onclick="togglePass('r-pass','eye1')" id="eye1">👁</button>
+        </div>
+        <div class="strength-bar-wrap" id="strength-bar">
+          <div class="strength-seg" id="seg1"></div>
+          <div class="strength-seg" id="seg2"></div>
+          <div class="strength-seg" id="seg3"></div>
+          <div class="strength-seg" id="seg4"></div>
+        </div>
+        <div class="strength-label" id="strength-label" style="color:var(--muted)">Enter a password</div>
+      </div>
+      <div class="form-group">
+        <label for="r-pass2">Confirm password *</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="r-pass2" placeholder="Re-enter your password" autocomplete="new-password"/>
+          <button type="button" class="eye-btn" onclick="togglePass('r-pass2','eye2')" id="eye2">👁</button>
+        </div>
+        <span class="field-hint" id="pass-hint"></span>
+      </div>
+      <div class="form-group" style="flex-direction:row;align-items:flex-start;gap:10px">
+        <input type="checkbox" id="r-terms" style="width:17px;height:17px;margin-top:1px;accent-color:var(--primary);cursor:pointer;box-shadow:none;padding:0;border-radius:4px"/>
+        <label for="r-terms" style="font-size:12.5px;font-weight:400;color:var(--muted);cursor:pointer;line-height:1.5">I agree to the <a href="#" style="color:var(--primary);font-weight:600;">Terms of Service</a> and <a href="#" style="color:var(--primary);font-weight:600;">Privacy Policy</a></label>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="goStep(2)">← Back</button>
+        <button class="btn-next" id="reg-btn" onclick="handleRegister()">
+          <span class="spinner" id="spinner"></span>
+          <span id="btn-text">Create Account</span>
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /card -->
+
+  <p class="footer-note">Already have an account? <a href="login.html">Sign in</a></p>
+  <p class="sys-note">Campus Services Management System &copy; 2026</p>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let selectedRole = 'student';
+
+/* ── role selection ── */
+function selectRole(role) {
+  selectedRole = role;
+  document.getElementById('role-student').classList.toggle('selected', role === 'student');
+  document.getElementById('role-admin').classList.toggle('selected', role === 'admin');
+  // show/hide dept field
+  document.getElementById('dept-group').style.display = role === 'admin' ? 'none' : '';
+  // update placeholder for email
+  document.getElementById('r-email').placeholder = role === 'admin' ? 'admin@campus.edu' : 'you@university.edu';
+}
+
+/* ── step navigation ── */
+function goStep(n) {
+  hideAlert();
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-dot').forEach((d,i) => {
+    d.classList.remove('active','done');
+    if (i + 1 < n)   d.classList.add('done');
+    if (i + 1 === n)  d.classList.add('active');
+  });
+  document.getElementById('step-' + n).classList.add('active');
+}
+
+/* ── step 2 validation ── */
+function validateStep2() {
+  const fname = document.getElementById('r-fname').value.trim();
+  const lname = document.getElementById('r-lname').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const hint  = document.getElementById('email-hint');
+  hint.textContent = '';
+  hint.className = 'field-hint';
+
+  if (!fname || !lname) { showAlert('Please enter your first and last name.'); return; }
+  if (!email) { showAlert('Please enter your email address.'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    hint.textContent = 'Please enter a valid email address.';
+    hint.className = 'field-hint err';
+    return;
+  }
+  // check email not already taken
+  const existing = JSON.parse(localStorage.getItem('csm_registered_users') || '[]');
+  if (existing.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+    hint.textContent = 'This email is already registered. Try signing in.';
+    hint.className = 'field-hint err';
+    return;
+  }
+  hideAlert();
+  goStep(3);
+}
+
+/* ── password strength ── */
+function checkStrength() {
+  const pw = document.getElementById('r-pass').value;
+  const segs = [document.getElementById('seg1'),document.getElementById('seg2'),document.getElementById('seg3'),document.getElementById('seg4')];
+  const lbl  = document.getElementById('strength-label');
+  const colors = ['#EF4444','#F97316','#EAB308','#16a34a'];
+  const labels = ['Weak','Fair','Good','Strong'];
+
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+  segs.forEach((s,i) => {
+    s.style.background = i < score ? colors[Math.min(score-1,3)] : 'var(--border)';
+  });
+  lbl.textContent  = pw.length === 0 ? 'Enter a password' : labels[Math.min(score-1,3)] || 'Weak';
+  lbl.style.color  = pw.length === 0 ? 'var(--muted)' : colors[Math.min(score-1,3)];
+}
+
+/* ── password toggle ── */
+function togglePass(id, btnId) {
+  const inp = document.getElementById(id);
+  const btn = document.getElementById(btnId);
+  inp.type  = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+/* ── register ── */
+function handleRegister() {
+  const pass   = document.getElementById('r-pass').value;
+  const pass2  = document.getElementById('r-pass2').value;
+  const terms  = document.getElementById('r-terms').checked;
+  const hint   = document.getElementById('pass-hint');
+  hint.textContent = '';
+  hint.className   = 'field-hint';
+
+  if (pass.length < 8) { showAlert('Password must be at least 8 characters.'); return; }
+  if (pass !== pass2) {
+    hint.textContent = 'Passwords do not match.';
+    hint.className   = 'field-hint err';
+    return;
+  }
+  if (!terms) { showAlert('Please accept the Terms of Service to continue.'); return; }
+
+  // disable button
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true;
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btn-text').textContent = 'Creating account…';
+
+  setTimeout(() => {
+    const fname = document.getElementById('r-fname').value.trim();
+    const lname = document.getElementById('r-lname').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const dept  = document.getElementById('r-dept').value.trim();
+    const fullName = fname + ' ' + lname;
+
+    // save to registered users list
+    const users = JSON.parse(localStorage.getItem('csm_registered_users') || '[]');
+    users.push({ name: fullName, email, password: pass, role: selectedRole, dept, registeredAt: new Date().toISOString() });
+    localStorage.setItem('csm_registered_users', JSON.stringify(users));
+
+    // log in immediately
+    CSM.setUser({ name: fullName, email, role: selectedRole });
+
+    showToast('🎉 Account created! Welcome, ' + fname + '!');
+    setTimeout(() => {
+      window.location.href = selectedRole === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
+    }, 1200);
+  }, 1400);
+}
+
+/* ── helpers ── */
+function showAlert(msg) {
+  document.getElementById('alert-text').textContent = msg;
+  document.getElementById('alert-box').classList.add('show');
+}
+function hideAlert() { document.getElementById('alert-box').classList.remove('show'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

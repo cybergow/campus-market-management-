@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="store.js"></script>
+  <title>Sign In | Campus Services Management System</title>
+  <meta name="description" content="Sign in to the Campus Services Management System as a student or admin." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-faint: #EEF2FF;
+      --bg: #F5F3FF;
+      --surface: #FFFFFF;
+      --text: #1E1B4B;
+      --muted: #6B7280;
+      --border: #E0E7FF;
+      --input-border: #C7D2FE;
+      --input-focus: #4F46E5;
+      --shadow-sm: 0 2px 8px rgba(79,70,229,0.07);
+      --shadow-md: 0 8px 32px rgba(79,70,229,0.12);
+      --shadow-lg: 0 16px 48px rgba(79,70,229,0.18);
+      --shadow-xl: 0 24px 64px rgba(79,70,229,0.22);
+      --green: #16a34a;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── decorative floating blobs (shadow only, no gradients) ── */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 520px; height: 520px;
+      top: -160px; left: -160px;
+      background: #E0E7FF;
+      opacity: .45;
+      box-shadow: 0 0 120px 80px #E0E7FF;
+    }
+    body::after {
+      width: 420px; height: 420px;
+      bottom: -120px; right: -120px;
+      background: #EDE9FE;
+      opacity: .40;
+      box-shadow: 0 0 100px 60px #EDE9FE;
+    }
+
+    /* ── main card ── */
+    .login-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── brand strip ── */
+    .brand {
+      text-align: center;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px; height: 52px;
+      background: var(--primary);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(79,70,229,0.35);
+      margin-bottom: 14px;
+      font-size: 24px;
+      transform: translateY(-6px);
+    }
+    .brand-name {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* ── role toggle ── */
+    .role-toggle {
+      background: var(--surface);
+      border-radius: 9999px;
+      border: 1.5px solid var(--border);
+      padding: 5px;
+      display: flex;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+    .role-btn {
+      flex: 1;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      transition: background .2s, color .2s, box-shadow .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .role-btn:hover { background: var(--primary-faint); }
+    .role-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(79,70,229,0.30);
+    }
+
+    /* ── card ── */
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-6px);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .card-subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+    .card-subtitle span {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ── form ── */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: .02em;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+      opacity: .6;
+    }
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border: 1.5px solid var(--input-border);
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      box-shadow: var(--shadow-sm);
+    }
+    input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+    input::placeholder { color: #9CA3AF; }
+
+    /* eye toggle */
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 17px;
+      opacity: .5;
+      transition: opacity .2s;
+      padding: 2px;
+    }
+    .eye-btn:hover { opacity: 1; }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      margin-top: -6px;
+    }
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .remember input[type="checkbox"] {
+      width: 15px; height: 15px;
+      padding: 0;
+      margin: 0;
+      border-radius: 4px;
+      box-shadow: none;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .forgot {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+    .forgot:hover { opacity: .7; }
+
+    /* submit */
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(79,70,229,0.32);
+      transition: background .2s, box-shadow .2s, transform .15s;
+      letter-spacing: .01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+    .btn-submit:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 12px 32px rgba(79,70,229,0.40);
+      transform: translateY(-1px);
+    }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* spinner */
+    .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── error message ── */
+    .error-msg {
+      display: none;
+      background: #FFF1F1;
+      border: 1.5px solid #FCA5A5;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #dc2626;
+      margin-top: -8px;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .error-msg.show { display: block; }
+
+    /* ── success toast ── */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(22,163,74,0.35);
+      z-index: 999;
+      transition: transform .3s, opacity .3s;
+      opacity: 0;
+      white-space: nowrap;
+    }
+    .toast.show {
+      display: block;
+      animation: toastIn .35s forwards;
+    }
+    @keyframes toastIn {
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+
+    /* ── footer link ── */
+    .footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .footer-note a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .footer-note a:hover { text-decoration: underline; }
+
+    /* ── admin badge on card ── */
+    .role-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .role-indicator--user  { background: var(--primary-faint); color: var(--primary); border: 1.5px solid #C7D2FE; }
+    .role-indicator--admin { background: #F3E8FF; color: #7C3AED; border: 1.5px solid #DDD6FE; }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 22px 26px; }
+      .card-title { font-size: 19px; }
+    }
+
+    /* ── Forgot password modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 75, 0.45);
+      backdrop-filter: blur(6px);
+      z-index: 900;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeIn .2s ease;
+    }
+    .modal-overlay.show { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      animation: slideUp .25s ease;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      opacity: .5;
+      transition: opacity .2s;
+      padding: 4px;
+    }
+    .modal-close:hover { opacity: 1; }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .modal-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .modal-alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+    .modal-alert.show { display: block; }
+    .modal-alert--error { background: #FFF1F1; border: 1.5px solid #FCA5A5; color: var(--red, #dc2626); }
+    .modal-alert--success { background: #F0FDF4; border: 1.5px solid #BBF7D0; color: var(--green); }
+
+    .modal-step { display: none; }
+    .modal-step.active { display: block; animation: fadeUp .25s ease; }
+
+    .modal-icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin: 0 auto 16px;
+    }
+    .modal-icon--key { background: var(--primary-faint); }
+    .modal-icon--check { background: #F0FDF4; }
+
+    .modal-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(79,70,229,0.28);
+      transition: background .2s, transform .15s;
+      margin-top: 6px;
+    }
+    .modal-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .modal-btn--outline {
+      background: var(--primary-faint);
+      color: var(--primary);
+      border: 1.5px solid #C7D2FE;
+      box-shadow: none;
+    }
+    .modal-btn--outline:hover { background: #E0E7FF; }
+
+    .modal-footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .modal-footer a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .modal-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="login-shell" role="main" aria-label="Login form">
+
+  <!-- Brand -->
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">🎓</div>
+    <div class="brand-name">Campus Services</div>
+    <div class="brand-sub">Management System</div>
+  </div>
+
+  <!-- Role toggle -->
+  <div class="role-toggle" role="group" aria-label="Select account role">
+    <button class="role-btn active" id="btn-student" onclick="setRole('student')" aria-pressed="true">
+      👤 Student / User
+    </button>
+    <button class="role-btn" id="btn-admin" onclick="setRole('admin')" aria-pressed="false">
+      🛡️ Admin
+    </button>
+  </div>
+
+  <!-- Login card -->
+  <div class="card" id="login-card">
+
+    <!-- Role indicator badge -->
+    <span class="role-indicator role-indicator--user" id="role-indicator" aria-live="polite">
+      👤 Signing in as Student
+    </span>
+
+    <h1 class="card-title" id="card-heading">Welcome back</h1>
+    <p class="card-subtitle">Sign in to your <span id="role-label">student</span> account to continue.</p>
+
+    <!-- Error message -->
+    <div class="error-msg" id="error-msg" role="alert">⚠️ <span id="error-text">Invalid email or password. Please try again.</span></div>
+
+    <!-- Form -->
+    <form id="login-form" onsubmit="handleLogin(event)" novalidate>
+
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">✉️</span>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="you@university.edu"
+            autocomplete="email"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">🔒</span>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" class="eye-btn" id="eye-btn" onclick="togglePassword()" aria-label="Show or hide password">👁</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="remember">
+          <input type="checkbox" id="remember" name="remember" />
+          Remember me
+        </label>
+        <a href="#" class="forgot" id="forgot-link" onclick="openForgotModal(event)">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submit-btn">
+        <span class="spinner" id="spinner"></span>
+        <span id="btn-text">Sign In</span>
+        <span id="btn-arrow" aria-hidden="true">→</span>
+      </button>
+
+    </form>
+
+    <div class="divider" role="separator">or</div>
+
+    <p class="footer-note" style="margin-top:16px;">
+      Don't have an account? <a href="register.html" id="register-link">Create one</a>
+    </p>
+
+  </div><!-- /card -->
+
+  <!-- System info -->
+  <p style="text-align:center;font-size:11px;color:#9CA3AF;margin-top:-6px;">
+    Campus Services Management System &copy; 2026
+  </p>
+
+</main>
+
+<!-- ═══════════════ FORGOT PASSWORD MODAL ═══════════════ -->
+<div class="modal-overlay" id="forgot-modal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeForgotModal()" aria-label="Close">✕</button>
+
+    <div class="modal-alert modal-alert--error" id="forgot-alert" role="alert">⚠️ <span id="forgot-alert-text"></span></div>
+    <div class="modal-alert modal-alert--success" id="forgot-success" role="status">✅ <span id="forgot-success-text"></span></div>
+
+    <!-- Step 1: Enter email -->
+    <div class="modal-step active" id="forgot-step-1">
+      <div class="modal-icon modal-icon--key">🔑</div>
+      <div class="modal-title">Forgot your password?</div>
+      <div class="modal-sub">Enter the email address you registered with and we'll let you reset your password.</div>
+      <div class="form-group">
+        <label for="forgot-email">Email address</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">✉️</span>
+          <input type="email" id="forgot-email" placeholder="you@university.edu" autocomplete="email" />
+        </div>
+      </div>
+      <button class="modal-btn" onclick="handleForgotStep1()">Find my account</button>
+      <div class="modal-footer">Remember your password? <a onclick="closeForgotModal()">Sign in</a></div>
+    </div>
+
+    <!-- Step 2: Set new password -->
+    <div class="modal-step" id="forgot-step-2">
+      <div class="modal-icon modal-icon--key">🔒</div>
+      <div class="modal-title">Reset your password</div>
+      <div class="modal-sub">Account found for <strong id="forgot-found-email"></strong>. Set a new password below.</div>
+      <div class="form-group">
+        <label for="forgot-new-pass">New password</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">🔒</span>
+          <input type="password" id="forgot-new-pass" placeholder="At least 8 characters" autocomplete="new-password" />
+          <button type="button" class="eye-btn" onclick="toggleForgotPass('forgot-new-pass','forgot-eye1')" id="forgot-eye1">👁</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="forgot-confirm-pass">Confirm new password</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">🔒</span>
+          <input type="password" id="forgot-confirm-pass" placeholder="Re-enter your password" autocomplete="new-password" />
+          <button type="button" class="eye-btn" onclick="toggleForgotPass('forgot-confirm-pass','forgot-eye2')" id="forgot-eye2">👁</button>
+        </div>
+      </div>
+      <button class="modal-btn" onclick="handleForgotStep2()">Reset Password</button>
+      <div class="modal-footer"><a onclick="goForgotStep(1)">← Back</a></div>
+    </div>
+
+    <!-- Step 3: Success -->
+    <div class="modal-step" id="forgot-step-3">
+      <div class="modal-icon modal-icon--check">✅</div>
+      <div class="modal-title">Password updated!</div>
+      <div class="modal-sub">Your password has been reset successfully. You can now sign in with your new password.</div>
+      <button class="modal-btn" onclick="closeForgotModal()">Back to Sign In</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Success toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ═══════════════ JS ═══════════════ -->
+<script>
+  /* ── role state ── */
+  let currentRole = 'student';
+
+  /* Demo credentials (replace with real API calls) */
+  const DEMO = {
+    student: { email: 'student@campus.edu', password: 'student123' },
+    admin:   { email: 'admin@campus.edu',   password: 'admin123'   }
+  };
+
+  function setRole(role) {
+    currentRole = role;
+    document.getElementById('btn-student').classList.toggle('active', role === 'student');
+    document.getElementById('btn-admin').classList.toggle('active',   role === 'admin');
+    document.getElementById('btn-student').setAttribute('aria-pressed', role === 'student');
+    document.getElementById('btn-admin').setAttribute('aria-pressed',   role === 'admin');
+    const indicator = document.getElementById('role-indicator');
+    if (role === 'admin') {
+      indicator.className = 'role-indicator role-indicator--admin';
+      indicator.textContent = '🛡️ Signing in as Admin';
+      document.getElementById('card-heading').textContent = 'Admin Portal';
+      document.getElementById('role-label').textContent = 'admin';
+      document.getElementById('email').placeholder = 'admin@campus.edu';
+    } else {
+      indicator.className = 'role-indicator role-indicator--user';
+      indicator.textContent = '👤 Signing in as Student';
+      document.getElementById('card-heading').textContent = 'Welcome back';
+      document.getElementById('role-label').textContent = 'student';
+      document.getElementById('email').placeholder = 'you@university.edu';
+    }
+    hideError();
+  }
+
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const btn   = document.getElementById('eye-btn');
+    input.type  = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁' : '🙈';
+  }
+
+  function showError(msg) {
+    document.getElementById('error-text').textContent = msg;
+    document.getElementById('error-msg').classList.add('show');
+  }
+  function hideError() { document.getElementById('error-msg').classList.remove('show'); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    hideError();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || !password) { showError('Please fill in all fields before signing in.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('Please enter a valid email address.'); return; }
+
+    const btn = document.getElementById('submit-btn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btn-text');
+    const btnArrow = document.getElementById('btn-arrow');
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Signing in…';
+    btnArrow.style.display = 'none';
+
+    setTimeout(() => {
+      /* ── 1. Check registered users from localStorage ── */
+      const registeredUsers = JSON.parse(localStorage.getItem('csm_registered_users') || '[]');
+      const matchedUser = registeredUsers.find(
+        u => u.email.toLowerCase() === email.toLowerCase()
+            && u.password === password
+      );
+
+      if (matchedUser) {
+        /* ✅ Registered user found — log them in with their stored role */
+        CSM.setUser({ name: matchedUser.name, email: matchedUser.email, role: matchedUser.role });
+        showToast('✅ Login successful! Redirecting…');
+        setTimeout(() => {
+          window.location.href = matchedUser.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
+        }, 1200);
+        return;
+      }
+
+      /* ── 2. Fall back to demo credentials ── */
+      const creds = DEMO[currentRole];
+      if (email === creds.email && password === creds.password) {
+        const names = { student: 'James Student', admin: 'Admin User' };
+        CSM.setUser({ name: names[currentRole], email, role: currentRole });
+        showToast('✅ Login successful! Redirecting…');
+        setTimeout(() => {
+          window.location.href = currentRole === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
+        }, 1200);
+        return;
+      }
+
+      /* ── 3. No match — show error ── */
+      showError('Invalid email or password. Please try again.');
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.textContent = 'Sign In';
+      btnArrow.style.display = 'inline';
+    }, 1400);
+  }
+
+  /* ══════════════════════════════════════ */
+  /*        FORGOT PASSWORD FLOW           */
+  /* ══════════════════════════════════════ */
+  let forgotEmail = '';
+
+  function openForgotModal(e) {
+    if (e) e.preventDefault();
+    document.getElementById('forgot-modal').classList.add('show');
+    goForgotStep(1);
+    clearForgotAlerts();
+    document.getElementById('forgot-email').value = document.getElementById('email').value || '';
+    document.getElementById('forgot-email').focus();
+  }
+
+  function closeForgotModal() {
+    document.getElementById('forgot-modal').classList.remove('show');
+    clearForgotAlerts();
+    // Reset inputs
+    document.getElementById('forgot-email').value = '';
+    document.getElementById('forgot-new-pass').value = '';
+    document.getElementById('forgot-confirm-pass').value = '';
+  }
+
+  function goForgotStep(n) {
+    clearForgotAlerts();
+    document.querySelectorAll('.modal-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('forgot-step-' + n).classList.add('active');
+  }
+
+  function clearForgotAlerts() {
+    document.getElementById('forgot-alert').classList.remove('show');
+    document.getElementById('forgot-success').classList.remove('show');
+  }
+
+  function showForgotError(msg) {
+    document.getElementById('forgot-alert-text').textContent = msg;
+    document.getElementById('forgot-alert').classList.add('show');
+    document.getElementById('forgot-success').classList.remove('show');
+  }
+
+  function toggleForgotPass(inputId, btnId) {
+    const inp = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+  }
+
+  /* Step 1: Verify email exists */
+  function handleForgotStep1() {
+    clearForgotAlerts();
+    const email = document.getElementById('forgot-email').value.trim();
+    if (!email) { showForgotError('Please enter your email address.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showForgotError('Please enter a valid email address.'); return; }
+
+    const users = JSON.parse(localStorage.getItem('csm_registered_users') || '[]');
+    const found = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    if (!found) { showForgotError('No account found with this email address.'); return; }
+
+    forgotEmail = found.email;
+    document.getElementById('forgot-found-email').textContent = found.email;
+    goForgotStep(2);
+    document.getElementById('forgot-new-pass').focus();
+  }
+
+  /* Step 2: Reset password */
+  function handleForgotStep2() {
+    clearForgotAlerts();
+    const newPass = document.getElementById('forgot-new-pass').value;
+    const confirmPass = document.getElementById('forgot-confirm-pass').value;
+
+    if (newPass.length < 8) { showForgotError('Password must be at least 8 characters.'); return; }
+    if (newPass !== confirmPass) { showForgotError('Passwords do not match.'); return; }
+
+    // Update password in localStorage
+    const users = JSON.parse(localStorage.getItem('csm_registered_users') || '[]');
+    const idx = users.findIndex(u => u.email.toLowerCase() === forgotEmail.toLowerCase());
+    if (idx === -1) { showForgotError('Something went wrong. Please try again.'); return; }
+
+    users[idx].password = newPass;
+    localStorage.setItem('csm_registered_users', JSON.stringify(users));
+
+    goForgotStep(3);
+  }
+</script>
+
+</body>
+</html>
